@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ram Santhosh K | Interactive Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: #0a0a0a;
+            --primary: #00f2ff; /* Cyan Neon */
+            --secondary: #bd00ff; /* Purple Neon */
+            --text: #ffffff;
+            --text-gray: #a1a1aa;
+            --border: rgba(255, 255, 255, 0.1);
+            --gradient-text: linear-gradient(135deg, #00f2ff 0%, #bd00ff 100%);
+        }
+
+        /* --- HIDE DEFAULT CURSOR --- */
+        * { cursor: none !important; margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- BACKGROUND CANVAS --- */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+        }
+
+        /* --- CUSTOM NEON CURSOR STYLES --- */
+        .cursor-dot, 
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--primary);
+            transition: width 0.2s, height 0.2s, background-color 0.2s, border-color 0.2s;
+        }
+
+        body.hover-active .cursor-outline {
+            width: 80px;
+            height: 80px;
+            background-color: rgba(189, 0, 255, 0.1);
+            border-color: var(--secondary);
+            box-shadow: 0 0 20px rgba(189, 0, 255, 0.4);
+        }
+        
+        body.hover-active .cursor-dot {
+            background-color: var(--secondary);
+            transform: translate(-50%, -50%) scale(1.5);
+        }
+
+        /* --- Typography & Layout --- */
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
+        
+        h1, h2, h3 { font-weight: 900; letter-spacing: -1px; }
+        .mono { font-family: 'Space Mono', monospace; }
+
+        /* --- Hero Section --- */
+        header {
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 5rem;
+        }
+
+        .greeting {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            border: 1px solid var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+            background: rgba(0, 242, 255, 0.05);
+            backdrop-filter: blur(5px);
+        }
+
+        .hero-name {
+            font-size: clamp(3rem, 10vw, 6rem);
+            line-height: 1;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        /* TYPING EFFECT STYLES */
+        .hero-role {
+            font-size: clamp(1.5rem, 5vw, 3rem);
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .typed-text {
+            color: var(--text);
+        }
+
+        .blinking-cursor {
+            color: var(--secondary);
+            font-weight: bold;
+            animation: blink 1s step-end infinite;
+            margin-left: 5px;
+            text-shadow: 0 0 10px var(--secondary);
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .hero-desc {
+            max-width: 600px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-gray);
+            margin-bottom: 3rem;
+            border-left: 2px solid var(--secondary);
+            padding-left: 1.5rem;
+        }
+
+        /* --- Glowing Buttons --- */
+        .btn-group { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+        
+        .btn {
+            padding: 1rem 2rem;
+            background: rgba(0,0,0,0.5); /* Slight dark bg for readability */
+            color: var(--text);
+            border: 1px solid var(--border);
+            text-decoration: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s; z-index: -1;
+        }
+
+        .btn:hover::before { left: 100%; }
+        .btn:hover { border-color: var(--primary); box-shadow: 0 0 20px rgba(0, 242, 255, 0.4); text-shadow: 0 0 5px var(--primary); }
+        .btn-primary { background: rgba(0, 242, 255, 0.1); border-color: var(--primary); }
+
+        /* --- Sections --- */
+        section { padding: 6rem 0; }
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .section-title::after {
+            content: ''; flex-grow: 1; height: 1px; background: var(--border);
+        }
+        .section-title span { color: var(--primary); font-family: 'Space Mono', monospace; font-size: 1.5rem; }
+
+        /* --- 3D Hover Cards --- */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            border-radius: 12px;
+            transition: transform 0.1s, box-shadow 0.3s;
+            position: relative;
+            backdrop-filter: blur(10px); /* Glass effect to see particles behind */
+        }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--secondary);
+            box-shadow: 0 0 30px rgba(189, 0, 255, 0.1);
+            z-index: 10;
+        }
+
+        .card h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--text); }
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+        .folder-icon { font-size: 2rem; color: var(--primary); }
+        .card p { color: var(--text-gray); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem; }
+        
+        .tech-stack { display: flex; flex-wrap: wrap; gap: 0.8rem; font-family: 'Space Mono', monospace; font-size: 0.8rem; color: var(--primary); }
+
+        /* --- Skills (Floating Tags) --- */
+        .skills-cloud { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .skill-tag {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        .skill-tag:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            background: rgba(0, 242, 255, 0.1);
+            color: var(--primary);
+        }
+
+        /* --- Experience/Education Timeline --- */
+        .timeline-item {
+            border-left: 2px solid var(--border);
+            padding-left: 2rem;
+            position: relative;
+            margin-bottom: 3rem;
+        }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -6px; top: 0;
+            width: 10px; height: 10px; background: var(--bg-color);
+            border: 2px solid var(--secondary); border-radius: 50%;
+            transition: 0.3s;
+        }
+        .timeline-item:hover::before { background: var(--secondary); box-shadow: 0 0 10px var(--secondary); }
+        .timeline-date { font-family: 'Space Mono', monospace; color: var(--primary); font-size: 0.9rem; margin-bottom: 0.5rem; display: block; }
+
+        /* --- Bottom Floating Nav --- */
+        .dock-nav {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            display: flex;
+            gap: 2rem;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .dock-nav a { color: var(--text-gray); font-size: 1.2rem; transition: 0.3s; position: relative; }
+        .dock-nav a:hover { color: var(--primary); transform: translateY(-5px); }
+        .dock-nav a:hover::after {
+            content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+            width: 5px; height: 5px; background: var(--primary); border-radius: 50%;
+        }
+
+        /* --- ENHANCED FOOTER --- */
+        footer {
+            background: rgba(0,0,0,0.8);
+            position: relative;
+            padding: 4rem 2rem 6rem;
+            margin-top: 4rem;
+            backdrop-filter: blur(10px);
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), transparent);
+        }
+
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 2rem;
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: 900;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .footer-link-item {
+            color: var(--text-gray);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            border: 1px solid transparent;
+            transition: 0.3s;
+        }
+
+        .footer-link-item:hover {
+            border-color: var(--border);
+            color: var(--primary);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .copyright {
+            margin-top: 2rem;
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .back-to-top {
+            margin-top: 1rem;
+            background: transparent;
+            color: var(--text-gray);
+            border: none;
+            font-size: 1.5rem;
+            transition: 0.3s;
+        }
+        .back-to-top:hover { color: var(--primary); transform: translateY(-5px); }
+
+        @media (max-width: 768px) {
+            .hero-name { font-size: 3rem; }
+            .dock-nav { width: 90%; justify-content: space-between; padding: 1rem; }
+            .cursor-dot, .cursor-outline { display: none; }
+            * { cursor: auto !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <div class="cursor-dot" data-cursor-dot></div>
+    <div class="cursor-outline" data-cursor-outline></div>
+
+    <nav class="dock-nav">
+        <a href="#home" title="Home"><i class="fas fa-home"></i></a>
+        <a href="#about" title="About"><i class="fas fa-user"></i></a>
+        <a href="#projects" title="Projects"><i class="fas fa-code"></i></a>
+        <a href="#education" title="Education"><i class="fas fa-graduation-cap"></i></a>
+        <a href="#achievements" title="Achievements"><i class="fas fa-trophy"></i></a>
+    </nav>
+
+    <div class="container">
+        
+        <header id="home">
+            <span class="greeting mono">Hello, I am</span>
+            <h1 class="hero-name hover-target">Ram Santhosh K</h1>
+            
+            <h2 class="hero-role mono">
+                <span style="color:var(--text); margin-right: 10px;">></span> 
+                <span id="typewriter" class="typed-text"></span>
+                <span class="blinking-cursor">_</span>
+            </h2>
+            
+            <p class="hero-desc">
+                Aspiring coder with a strong interest in programming and an adaptive mindset. 
+                I build innovative solutions that drive organizational success through efficient problem-solving.
+            </p>
+
+            <div class="btn-group">
+                <a href="mailto:ramsanthoshkarthihairajan@gmail.com" class="btn btn-primary hover-target"><i class="fas fa-envelope"></i> Email</a>
+				<a href="tel:+91 6381042109" class="btn btn-primary hover-target"><i class="fas fa-phone-alt"></i> Phone</a>
+				<a href="https://github.com/sparky-santhosh" class="btn btn-primary hover-target" target="_blank"><i class="fab fa-github"></i> Github</a>
+                <a href="https://www.linkedin.com/in/ramsanthosh-karthihairajan-5a1855385/" class="btn btn-primary hover-target" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>
+            </div>
+        </header>
+
+        <section id="about">
+            <h2 class="section-title"><span>01.</span> Technical Arsenal</h2>
+            <div class="grid">
+                <div>
+                    <h3 style="margin-bottom: 1.5rem; color: var(--secondary);">Languages & Tools</h3>
+                    <div class="skills-cloud">
+                        <div class="skill-tag hover-target"><i class="fab fa-cuttlefish"></i> C/C++</div>
+                        <div class="skill-tag hover-target"><i class="fab fa-java"></i> Java</div>
+                        <div class="skill-tag hover-target"><i class="fab fa-python"></i> Python</div>
+                        <div class="skill-tag hover-target"><i class="fas fa-database"></i> SQL</div>
+                        <div class="skill-tag hover-target"><i class="fas fa-leaf"></i> MongoDB</div>
+                        <div class="skill-tag hover-target"><i class="fab fa-react"></i> React</div>
+                        <div class="skill-tag hover-target"><i class="fab fa-app-store-ios"></i> Flutter</div>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 1.5rem; color: var(--secondary);">Soft Skills</h3>
+                    <ul style="list-style: none; line-height: 2;">
+                        <li class="hover-target"><span style="color:var(--primary)">▹</span> Analytical Thinking</li>
+                        <li class="hover-target"><span style="color:var(--primary)">▹</span> Project Management</li>
+                        <li class="hover-target"><span style="color:var(--primary)">▹</span> Attention to Detail</li>
+                        <li class="hover-target"><span style="color:var(--primary)">▹</span> Collaboration & Teamwork</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects">
+            <h2 class="section-title"><span>02.</span> Featured Projects</h2>
+            <div class="grid">
+                
+                <div class="card tilt-card hover-target">
+                    <div class="card-top">
+                        <i class="fas fa-folder-open folder-icon"></i>
+                        <a href="https://rayquiza-frontend.onrender.com/" target="_blank" style="color: var(--text)"><i class="fas fa-external-link-alt"></i></a>
+                    </div>
+                    <h3>RAYQuizA</h3>
+                    <p>An online quiz platform built with modern web technologies to engage students in gamified learning and eradicate the fear of exams.</p>
+                    <div class="tech-stack">
+                        <span>Web</span>
+                        <span>Gamification</span>
+                        <span>Quiz</span>
+                    </div>
+                </div>
+
+                <div class="card tilt-card hover-target">
+                    <div class="card-top">
+                        <i class="fas fa-folder-open folder-icon"></i>
+                        <a href="#" style="color: var(--text)"><i class="fas fa-external-link-alt"></i></a>
+                    </div>
+                    <h3>NoteSphere</h3>
+                    <p>A web application to share classroom notes and minimize the communication gap between students and teachers.</p>
+                    <div class="tech-stack">
+                        <span>Collab</span>
+                        <span>Education</span>
+                        <span>Sharing</span>
+                    </div>
+                </div>
+
+                <div class="card tilt-card hover-target">
+                    <div class="card-top">
+                        <i class="fas fa-mobile-alt folder-icon"></i>
+                        <a href="#" style="color: var(--text)"><i class="fas fa-external-link-alt"></i></a>
+                    </div>
+                    <h3>EcoSpark</h3>
+                    <p>Mobile application enabling farmers to access digital markets, view real-time data, and increase agricultural profits.</p>
+                    <div class="tech-stack">
+                        <span>Mobile</span>
+                        <span>AgriTech</span>
+                        <span>Market</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="education">
+            <h2 class="section-title"><span>03.</span> Education & History</h2>
+            <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                
+                <div>
+                    <h3 style="margin-bottom: 2rem;">Academics</h3>
+                    <div class="timeline-item hover-target">
+                        <span class="timeline-date">2023 - Present</span>
+                        <h4>B.E., Computer Science</h4>
+                        <p style="color: var(--text-gray)">Mepco Schlenk Engg. College</p>
+                        <p class="mono" style="font-size: 0.9rem; color: var(--primary)">GPA: 7.68 / 10.0</p>
+                    </div>
+                    <div class="timeline-item hover-target">
+                        <span class="timeline-date">2022 - 2023</span>
+                        <h4>Class 12</h4>
+                        <p style="color: var(--text-gray)">Velammal Vidyalaya</p>
+                        <p class="mono" style="font-size: 0.9rem;">Score: 429 / 500</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 style="margin-bottom: 2rem;">Leadership</h3>
+                    <div class="timeline-item hover-target">
+                        <span class="timeline-date">2025 - Current</span>
+                        <h4>Event Management Head</h4>
+                        <p style="color: var(--text-gray)">Maths Club</p>
+                    </div>
+                    <div class="timeline-item hover-target">
+                        <span class="timeline-date">2024 - Current</span>
+                        <h4>Office Bearer</h4>
+                        <p style="color: var(--text-gray)">NSS Unit-5</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="achievements">
+            <h2 class="section-title"><span>04.</span> Achievements</h2>
+            <div class="grid">
+                <div class="card hover-target" style="border-color: var(--primary);">
+                    <h3 style="color: var(--primary);">🥈 2nd Prize: Code Debugging</h3>
+                    <p>Xtreme'25 conducted by Francis Xavier College of Engineering.</p>
+                </div>
+                <div class="card hover-target">
+                    <h3>📜 NPTEL Certifications</h3>
+                    <ul style="list-style: none; margin-top: 1rem; color: var(--text-gray);">
+                        <li>Modern C++: <span style="color: var(--secondary)">55/100</span></li>
+                        <li>Competitive Programming: <span style="color: var(--secondary)">52/100</span></li>
+                    </ul>
+                </div>
+                <div class="card hover-target">
+                    <h3>🤖 AI Certifications</h3>
+                    <ul style="list-style: none; margin-top: 1rem; color: var(--text-gray);">
+                        <li>Intro to LLMs: 61/100</li>
+                        <li>Anthropic AI Fluency</li>
+                        <li>AMD AI Agents</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">Ram Santhosh K</div>
+            
+            <div class="footer-links">
+                <a href="tel:+916381042109" class="footer-link-item hover-target">
+                    <i class="fas fa-phone-alt" style="color: var(--primary);"></i> +91 6381042109
+                </a>
+                <a href="https://maps.app.goo.gl/bPiFsnY77GRFrY2MA" target="_blank" class="footer-link-item hover-target">
+                    <i class="fas fa-map-marker-alt" style="color: var(--secondary);"></i> Madurai, Tamil Nadu
+                </a>
+                <a href="mailto:ramsanthoshkarthihairajan@gmail.com" class="footer-link-item hover-target">
+                    <i class="fas fa-envelope" style="color: var(--primary);"></i> Email
+                </a>
+            </div>
+
+            <button class="back-to-top hover-target" onclick="window.scrollTo(0,0)">
+                <i class="fas fa-chevron-up"></i>
+            </button>
+            
+            <p class="copyright">
+                &copy; 2025. Designed & Built by Ram Santhosh K.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // --- ANIMATED PARTICLE BACKGROUND ---
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let particlesArray;
+
+        // Set canvas size
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        });
+
+        // Mouse interaction for particles
+        const mouse = {
+            x: null,
+            y: null,
+            radius: 150
+        }
+
+        window.addEventListener('mousemove', (event) => {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+
+        // Create Particle Class
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() * 1.5) - 0.75;
+                this.speedY = (Math.random() * 1.5) - 0.75;
+                // Randomly assign primary or secondary color
+                this.color = Math.random() > 0.5 ? '#00f2ff' : '#bd00ff';
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Bounce off edges
+                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+
+                // Mouse Interaction (Collision detection)
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx*dx + dy*dy);
+                
+                if (distance < mouse.radius) {
+                    if (mouse.x < this.x && this.x < canvas.width - 10) this.x += 2;
+                    if (mouse.x > this.x && this.x > 10) this.x -= 2;
+                    if (mouse.y < this.y && this.y < canvas.height - 10) this.y += 2;
+                    if (mouse.y > this.y && this.y > 10) this.y -= 2;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.width * canvas.height) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            requestAnimationFrame(animateParticles);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+                
+                // Draw connecting lines
+                for (let j = i; j < particlesArray.length; j++) {
+                    let dx = particlesArray[i].x - particlesArray[j].x;
+                    let dy = particlesArray[i].y - particlesArray[j].y;
+                    let distance = Math.sqrt(dx*dx + dy*dy);
+
+                    if (distance < 100) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+                        ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
+                        ctx.stroke();
+                        ctx.closePath();
+                    }
+                }
+            }
+            connectMouseToParticles();
+        }
+
+        function connectMouseToParticles() {
+            for (let i = 0; i < particlesArray.length; i++) {
+                let dx = mouse.x - particlesArray[i].x;
+                let dy = mouse.y - particlesArray[i].y;
+                let distance = Math.sqrt(dx*dx + dy*dy);
+                if (distance < 120) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(0, 242, 255, 0.2)';
+                    ctx.lineWidth = 1;
+                    ctx.moveTo(mouse.x, mouse.y);
+                    ctx.lineTo(particlesArray[i].x, particlesArray[i].y);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        initParticles();
+        animateParticles();
+
+
+        // --- TYPING EFFECT JS ---
+        const typeWriterElement = document.getElementById('typewriter');
+        // Source: 15, 38, 5
+        const roles = ["Software Developer", "Aspiring Coder", "Competitive Programmer"];
+        let roleIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function type() {
+            const currentRole = roles[roleIndex];
+            
+            if (isDeleting) {
+                typeWriterElement.textContent = currentRole.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typeWriterElement.textContent = currentRole.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            if (!isDeleting && charIndex === currentRole.length) {
+                isDeleting = true;
+                setTimeout(type, 2000);
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                roleIndex = (roleIndex + 1) % roles.length;
+                setTimeout(type, 500);
+            } else {
+                setTimeout(type, isDeleting ? 50 : 100);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', type);
+
+
+        // --- CUSTOM CURSOR JS ---
+        const cursorDot = document.querySelector('[data-cursor-dot]');
+        const cursorOutline = document.querySelector('[data-cursor-outline]');
+        
+        window.addEventListener('mousemove', function(e) {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        function refreshHoverTargets() {
+            document.querySelectorAll('.hover-target').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    document.body.classList.add('hover-active');
+                });
+                el.addEventListener('mouseleave', () => {
+                    document.body.classList.remove('hover-active');
+                });
+            });
+        }
+        refreshHoverTargets();
+
+        // --- 3D TILT & SCROLL ---
+        const cards = document.querySelectorAll('.tilt-card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -5;
+                const rotateY = ((x - centerX) / centerX) * 5;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+            });
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.style.opacity = 1;
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        });
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = 0;
+            section.style.transform = 'translateY(50px)';
+            section.style.transition = 'all 1s ease';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
